@@ -18,7 +18,7 @@ All the keys mentioned above can be configured in the `Key Binds` option page.
 
 ## Demonstration
 
-https://github.com/KessokuTeaTime/Tap-Tab/assets/68179735/c44bb12d-b457-48c0-8964-948729acc399
+[Watch the demo](https://github.com/KessokuTeaTime/artwork/blob/main/videos/Tap-Tab/demonstration.mp4)
 
 ## License
 
