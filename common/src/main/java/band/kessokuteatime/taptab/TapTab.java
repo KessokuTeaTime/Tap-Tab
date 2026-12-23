@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -27,6 +28,7 @@ public final class TapTab {
 	private static KeyMapping cycleKey;
 	private static KeyMapping reverseModifierKey;
 	private static KeyMapping slotModifierKey;
+	private static int pendingCycleRepeats;
 	private static long lastPressed;
 
 	private TapTab() {
@@ -71,17 +73,42 @@ public final class TapTab {
 		slotModifierKey = slotModifier;
 	}
 
+	public static void recordKeyRepeat(int action, KeyEvent event) {
+		if (action != GLFW.GLFW_REPEAT || cycleKey == null) {
+			return;
+		}
+
+		Minecraft minecraft = Minecraft.getInstance();
+		if (keyOrDefault(cycleKey, minecraft.options.keyPlayerList).matches(event)) {
+			pendingCycleRepeats++;
+		}
+	}
+
 	public static void tick(Minecraft minecraft) {
-		if (minecraft.player == null || cycleKey == null
-				|| reverseModifierKey == null || slotModifierKey == null) {
+		if (cycleKey == null || reverseModifierKey == null || slotModifierKey == null) {
+			pendingCycleRepeats = 0;
 			return;
 		}
 
 		KeyMapping cycle = keyOrDefault(cycleKey, minecraft.options.keyPlayerList);
-		if (!cycle.consumeClick()) {
+		int clicks = 0;
+		while (cycle.consumeClick()) {
+			clicks++;
+		}
+
+		int presses = clicks - pendingCycleRepeats;
+		pendingCycleRepeats = 0;
+		if (minecraft.player == null || minecraft.player.containerMenu != minecraft.player.inventoryMenu) {
+			lastPressed = 0;
 			return;
 		}
 
+		for (int press = 0; press < presses; press++) {
+			handleCyclePress(minecraft);
+		}
+	}
+
+	private static void handleCyclePress(Minecraft minecraft) {
 		long now = Util.getMillis();
 		if (lastPressed != 0 && now - lastPressed < TAB_DELAY) {
 			boolean reversed = keyOrDefault(reverseModifierKey, minecraft.options.keyShift).isDown();
