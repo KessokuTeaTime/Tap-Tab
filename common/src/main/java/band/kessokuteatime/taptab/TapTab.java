@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 public final class TapTab {
 	public static final String NAME = "Tap Tab";
@@ -41,8 +40,8 @@ public final class TapTab {
 	public static KeyMapping createCycleKey(KeyMapping.Category category) {
 		return new TooltipKeyMapping(
 				"key.taptab.cycle",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_UNKNOWN,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.UNKNOWN.getValue(),
 				category,
 				() -> fallbackTooltip(Minecraft.getInstance().options.keyPlayerList)
 		);
@@ -51,8 +50,8 @@ public final class TapTab {
 	public static KeyMapping createReverseModifierKey(KeyMapping.Category category) {
 		return new TooltipKeyMapping(
 				"key.taptab.reverse_modifier",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_UNKNOWN,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.UNKNOWN.getValue(),
 				category,
 				() -> fallbackTooltip(Minecraft.getInstance().options.keyShift)
 		);
@@ -61,8 +60,8 @@ public final class TapTab {
 	public static KeyMapping createSlotModifierKey(KeyMapping.Category category) {
 		return new KeyMapping(
 				"key.taptab.slot_modifier",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_LEFT_ALT,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_LALT,
 				category
 		);
 	}
@@ -74,7 +73,7 @@ public final class TapTab {
 	}
 
 	public static void recordKeyRepeat(int action, KeyEvent event) {
-		if (action != GLFW.GLFW_REPEAT || cycleKey == null) {
+		if (action != InputConstants.REPEAT || cycleKey == null) {
 			return;
 		}
 
