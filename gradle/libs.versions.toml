@@ -16,7 +16,7 @@ fabric-loader = "0.19.3"
 fabric-api = "0.155.2+26.2"
 fabric-minecraft-range = "~26.2"
 javafml = "3"
-neoforge = "26.2.0.32-beta"
+neoforge = "26.2.0.57"
 neoforge-range = "[26.2.0.32-beta,)"
 neoforge-minecraft-range = "[26.2,26.3)"
 

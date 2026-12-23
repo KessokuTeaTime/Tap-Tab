@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
@@ -92,22 +93,28 @@ public final class InventorySwapper {
 		}
 
 		Inventory inventory = player.getInventory();
+		InventoryMenu menu = player.inventoryMenu;
 		int hotbarSlot = inventorySlot % Inventory.getSelectionSize();
-		ItemStack hotbarStack = inventory.getItem(hotbarSlot);
-		ItemStack inventoryStack = inventory.getItem(inventorySlot);
+		int hotbarMenuSlot = InventoryMenu.USE_ROW_SLOT_START + hotbarSlot;
+		ItemStack hotbarStack = menu.getSlot(hotbarMenuSlot).getItem();
+		ItemStack inventoryStack = menu.getSlot(inventorySlot).getItem();
 		if (hotbarStack.isEmpty() && inventoryStack.isEmpty()) {
 			return;
 		}
 
+		if (hotbarSlot == inventory.getSelectedSlot()) {
+			InventoryProfilesNextCompat.markSwapped(hotbarMenuSlot);
+		}
+		boolean animate = !hotbarStack.isEmpty();
 		gameMode.handleContainerInput(
-				player.inventoryMenu.containerId,
+				menu.containerId,
 				inventorySlot,
 				hotbarSlot,
 				ContainerInput.SWAP,
 				player
 		);
 
-		if (!hotbarStack.isEmpty()) {
+		if (animate) {
 			ANIMATION_START[hotbarSlot] = getAnimationStart(inventory, hotbarSlot);
 		}
 	}
